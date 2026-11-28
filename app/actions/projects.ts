@@ -2,9 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { directions, products } from "@/lib/catalog";
+import { legacyConcepts, legacyTypes } from "@/lib/catalog-legacy";
+import { isKnownOrigin } from "@/lib/project-origin";
 import { createClient, hasSupabaseConfig } from "@/lib/supabase/server";
 
-const allowedOrigins = new Set(["own_idea", "direction", "concept"]);
+const catalogue = { directions, types: legacyTypes, products, concepts: legacyConcepts };
 
 export async function saveCatalogProject(formData: FormData) {
   if (!hasSupabaseConfig()) redirect("/register?error=setup");
@@ -13,7 +16,7 @@ export async function saveCatalogProject(formData: FormData) {
   const originType = String(formData.get("origin_type") ?? "");
   const originSlug = String(formData.get("origin_slug") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
-  if (!allowedOrigins.has(originType) || !/^[a-zA-Z0-9_-]{2,40}$/.test(originSlug) || title.length < 3 || title.length > 140) {
+  if (!isKnownOrigin(originType, originSlug, catalogue) || title.length < 3 || title.length > 140) {
     redirect("/directions?error=invalid-project");
   }
 
