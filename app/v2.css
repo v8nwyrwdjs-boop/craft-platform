@@ -226,6 +226,7 @@ html { scrollbar-color: oklch(0.62 0.014 255) var(--ground-paper); }
 .f-field label { font-weight: 500; color: var(--fg-2); }
 .f-field input, .f-field select, .f-field textarea { width: 100%; min-height: 48px; padding: 0.7rem 0.9rem; background: var(--raised); border: 1px solid var(--rule-strong); border-radius: var(--r-s); font-size: 1rem; }
 .f-field textarea { min-height: 120px; resize: vertical; }
+.f-field input::placeholder, .f-field textarea::placeholder { color: var(--fg-3); opacity: 1; }
 
 /* action bar: pinned to the bottom edge on phones (doc section 16), hidden from tablet where the hero carries the action */
 .f-actionbar { position: sticky; bottom: 0; z-index: 30; display: grid; gap: 0.5rem; padding: 0.75rem var(--gutter) calc(0.75rem + env(safe-area-inset-bottom)); background: var(--ground-paper); border-top: 1px solid var(--rule); }
