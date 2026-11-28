@@ -2,6 +2,16 @@
 
 Owner decision, 2026-11-21: the owner handed the whole redesign to the agent ("rebuild the project the way you see it"), with one fixed point, the name **CRAFT**. This file records what that decision means in practice. It supersedes the dark-obsidian/lime direction in older docs (`CRAFT-APPLE-REFERENCE.md`, parts of `CRAFT-MASTER-SPEC.md`) for visual identity. It does **not** supersede the repository, release, secrets, cost and honesty rules in `AGENTS.md`.
 
+## 0. Current state (owner directions of 2026-11-24 to 2026-11-26)
+
+These directions refine sections 1 and 2; where they differ, this section wins.
+
+- Base ground is white paper (`--ground-paper`, 2026-11-25). Void, steel and ember remain only as contrast chapters and chalk is the light step. The "default ground" role of `--ground-void` in section 2 is superseded.
+- Three libraries were chosen by the owner on 2026-11-26 and are integrated: `@shadergradient/react` (pinned 2.4.20, the site background, `components/site-backdrop*.tsx`), a port of the liquid-logo shader (`components/liquid-logo.tsx`, the original hexagon-C mark, static SVG fallback) and React Three Fiber with `three` (the persistent brick object, `components/brick-scene*.tsx`). `three-stdlib` and `camera-controls` came with them. The repository still has no lockfile (open owner decision).
+- The brick object is one `InstancedMesh` with a GPU-blended state texture. States: `scatter`, `block`, `tower`, `parts`, `coin` (`lib/brick-shapes.ts`). Brick count is `4 * nx^3`: 8,788 at nx 13 on desktop and 4,000 at nx 10 on touch devices. The timeline has 7 chapters (`lib/brick-timeline.ts`). It renders on demand (`frameloop="demand"`).
+- WebGL context budget on the home page is three contexts, not one: background, header logo and brick stage. With reduced motion the stage is not mounted and the other two draw a static frame; measured 0 animation-frame callbacks while idle and after scrolling (headless Chrome with software WebGL, 390 and 1280 px, 2026-11-29). With motion allowed all three keep rendering; frame time and battery on low-end phones are not measured.
+- Application surfaces (auth, cabinet, learning, chat) use the same white v2 system (`app/v2.css`) without 3D. The team console adds `app/console.css`. See `CRAFT-CONSOLE.md` and `CRAFT-CHAT.md`.
+
 ## 1. The world
 
 CRAFT is a foundry and a mint. Raw data is ore, small bricks are castings, and the things a learner ends up holding (a phone app, a coin, a set of words) are what gets cast. The same material runs through every surface: liquid metal, heat, cooled steel, pattern paper.
@@ -12,7 +22,7 @@ CRAFT is a foundry and a mint. Raw data is ore, small bricks are castings, and t
 
 ### Persistent 3D object
 
-One fixed canvas follows the visitor for the whole scroll. One `InstancedMesh` of about 9,000 bricks (about 5,200 on weak devices) morphs between shapes:
+Original brief of 2026-11-21 (section 0 lists what is implemented). One fixed canvas follows the visitor for the whole scroll. One `InstancedMesh` of about 9,000 bricks (about 5,200 on weak devices) morphs between shapes:
 
 1. binary digits, 2. a phone with code on its screen, 3. a coin with the CRAFT emblem (a hexagon-C, deliberately not a Bitcoin lookalike), 4. the intro paragraph itself, as bricks sitting exactly on the DOM text, 5. product names (the same bricks, reassembled into the headings below), 6. ambient dust, 7. the CRAFT wordmark at the foot of the page.
 
@@ -20,7 +30,7 @@ Rules: native scroll only (no scroll hijack, no pinning of the whole page); chap
 
 ### Liquid metal
 
-Shine is real shading (a WebGL liquid-metal material: height from a blurred mask, normals, a procedural studio environment, slow noise warp, faint iridescence, glints), never a CSS `linear-gradient`. It is used for the logo everywhere (header, hero, footer) and for a few display words. All liquid elements render in the same single WebGL context as the bricks. The DOM text stays as the accessible, selectable fallback.
+Shine is real shading (a WebGL liquid-metal material: height from a blurred mask, normals, a procedural studio environment, slow noise warp, faint iridescence, glints), never a CSS `linear-gradient`. It is used for the logo everywhere (header, hero, footer) and for a few display words. Each liquid element renders in its own small WebGL context (see section 0 for the budget). The DOM text stays as the accessible, selectable fallback.
 
 ## 2. Tokens
 

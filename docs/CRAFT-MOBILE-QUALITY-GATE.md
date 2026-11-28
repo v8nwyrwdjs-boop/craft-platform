@@ -99,3 +99,13 @@ Production build served locally and driven by headless Chrome with software WebG
 - [x] Touch drags that start on the 3D stage scroll the page natively.
 - [x] All 19 public routes (every direction and concept detail page) at 320, 360, 390, 430, 768 and 1024: scrollWidth equals clientWidth (114 checks). Two defects were found and fixed: catalogue hero headings overflowed at 320-360px (fixed 55px size against long Russian words; `/products/C-06` overflowed at every phone width because of a 16-letter word), and the "Подробнее" card links and account links were 12-15px tall (hit area is now at least 44px on coarse pointers).
 - [ ] Not covered: authenticated routes, physical iOS Safari and Android Chrome, real-GPU performance, landscape phones (header plus pinned story leave very little height), browser zoom, safe-area insets.
+
+## Application and catalogue sweep, headless browser pass (2026-11-29)
+
+Production build served locally with a local Supabase stand-in (not a real project). Headless Chrome with software WebGL, touch emulation, mobile emulation up to 768 CSS px. Signed-in views used stand-in sessions for a student and a mentor.
+
+- [x] 60 route views (public pages, 20 direction pages and 20 product pages, sign-in pages, student cabinet and learning, chat, team console) at 320, 360, 390, 430, 768 and 1024 CSS px, 360 page loads: scrollWidth equals clientWidth, exactly one h1 per page, no element past the right edge outside a scroller, no clipped text apart from the visually hidden `f-sr` pattern.
+- [x] Touch targets: standalone text links were 26 px tall. They now get a 44 px hit area through a `pointer: coarse` pseudo-element (verified by computed size at 320 and 390), and filter links have a 44 px minimum width. Short word links such as "Чат" stay 27 to 35 px wide with generous spacing (WCAG 2.2 minimum is 24 px).
+- [x] Reduced motion (390x844 and 1280x800): zero animation-frame callbacks while idle and after scrolling, the brick stage is not mounted, the headline is present. With motion allowed three canvases keep rendering (background, logo, brick stage).
+- [ ] Not verified: real Supabase, physical iOS Safari and Android Chrome, Safari and Firefox, frame time and battery on low-end phones (three continuously rendering canvases are the main risk there).
+
