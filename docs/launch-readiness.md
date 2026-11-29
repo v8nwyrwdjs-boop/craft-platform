@@ -24,7 +24,7 @@ This document separates what exists in code from what must be verified operation
 
 - [ ] Register a dedicated test student and verify email confirmation, login, logout and password reset.
 - [ ] Confirm the deployed Supabase project is the intended environment.
-- [ ] Apply `supabase/schema.sql` and every migration in order, including `202611180001_enforce_curriculum_integrity.sql` and `202611180002_staff_read_enrollments.sql`; record the applied migration state.
+- [ ] Apply `supabase/schema.sql` and every migration in order, including `202611180001_enforce_curriculum_integrity.sql` and `202611180002_staff_read_enrollments.sql`; record the applied migration state. Then run `supabase/checks/verify-setup.sql`: every row must read `ok` (the admin row turns `ok` once a role is granted).
 - [ ] After reviewing any existing rows, validate the new curriculum constraints with `ALTER TABLE ... VALIDATE CONSTRAINT`.
 - [ ] Test RLS with separate student, mentor and admin accounts.
 - [ ] Verify that a student cannot read another student's projects, progress, submissions or feedback.
@@ -46,6 +46,17 @@ This document separates what exists in code from what must be verified operation
 - [ ] Check keyboard behavior, safe areas, orientation, long content and slow network conditions.
 - [ ] Run keyboard-only and reduced-motion checks.
 - [ ] Confirm no horizontal overflow or clipped primary actions on supported widths.
+
+## First run on the real Supabase (owner steps)
+
+The agent has no access to the owner's Supabase or Vercel settings, so these steps are the owner's. None of them needs a paid service.
+
+1. **Environment.** Vercel, Settings, Environment Variables, Preview: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Supabase, Project Settings, API). The app never uses the service-role key: do not put it in Vercel, the repository or a chat.
+2. **Database in one paste.** SQL Editor: paste `supabase/schema.sql`, then every file in `supabase/migrations/` in name order, then `supabase/checks/verify-setup.sql`, then Run. The editor warns about `drop policy`: confirm. Every part is repeatable (checked on Postgres WASM on a fresh database and on a second run). The last statement prints a table; every row must read `ok`.
+3. **Test accounts.** Authentication, Users, Add user, Create new user, with Auto Confirm User on: one admin, one test student. This avoids the e-mail link flow (dashboard wording may differ).
+4. **Role.** In the SQL Editor run `update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb where email = '<address in lower case>';` (`mentor` for a mentor). Sign out and sign in again: row-level security reads the role from the session token.
+5. **E-mail links** (only for self-registration and password reset). Authentication, URL Configuration: Site URL is the stable Preview address, Redirect URLs `https://craft-platform-*-v8nwyrwdjs-boop.vercel.app/**`. Without `NEXT_PUBLIC_SITE_URL` the app builds callback links from the deployment's own `VERCEL_URL` (`lib/site-url.ts`), so every Preview has its own host and a pattern is needed.
+6. **Smoke test.** Admin: `/admin/guide` shows the chat state. Student: request a product in the catalogue. Admin: activate it in `/admin/requests`, open the chat on `/messages`. Both sides send a message. Record the date and the verify result here.
 
 ## Required before commercial launch
 
