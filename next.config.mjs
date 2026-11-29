@@ -10,6 +10,8 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Сайт и консоль имеют разные корневые макеты: без этого флага неизвестный адрес получает английскую страницу Next.
+  experimental: { globalNotFound: true },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   }
